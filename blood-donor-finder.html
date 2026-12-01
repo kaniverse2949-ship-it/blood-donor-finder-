@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BloodLink – Blood Donor Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f6f8;--card:#fff;--ink:#14213d;--muted:#5b667a;--red:#c1121f;--red-dark:#8f0d17;--line:#d9dde4;--ok:#1b7f4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+.logo{font-weight:800;font-size:1.25rem;display:flex;align-items:center;gap:8px}
+.drop{width:14px;height:18px;background:var(--red);border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+nav a{color:var(--ink);text-decoration:none;margin-left:18px;font-weight:600;font-size:.95rem}
+nav a:hover{color:var(--red)}
+.hero{padding:44px 0 28px}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;max-width:14em}
+.sub{color:var(--muted);max-width:34em;margin:0 0 26px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+.g{font:inherit;font-weight:800;font-size:1.4rem;padding:14px 0;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.g:hover{border-color:var(--red)}
+.g[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=date],select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff;color:var(--ink)}
+.field{flex:1;min-width:180px}
+button.btn,a.btn{font:inherit;font-weight:700;padding:11px 20px;border:0;border-radius:6px;background:var(--red);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.btn:hover,a.btn:hover{background:var(--red-dark)}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{background:var(--paper);border-color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:.88rem}
+.check{display:flex;gap:8px;align-items:center;font-size:.92rem;margin:12px 0 0}
+.check input{width:18px;height:18px;accent-color:var(--red)}
+:focus-visible{outline:3px solid #f4a3a8;outline-offset:2px}
+section{padding:26px 0}
+h2{font-size:1.5rem;margin:0 0 4px}
+.meta{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.list{display:grid;gap:12px}
+.donor{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:8px;padding:14px 16px;flex-wrap:wrap}
+.bg{font-size:1.5rem;font-weight:800;color:var(--red);min-width:56px}
+.info{flex:1;min-width:160px}
+.info b{display:block}
+.info span{color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:99px;background:#e6f4ec;color:var(--ok);margin-left:6px}
+.tag.off{background:#eee;color:var(--muted)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:8px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:22px}
+.stats div b{font-size:1.5rem;display:block}
+.stats div span{color:var(--muted);font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+footer{padding:26px 0 40px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);margin-top:20px}
+@media(max-width:520px){.groups{grid-template-columns:repeat(4,1fr)}.g{font-size:1.1rem;padding:12px 0}nav a{margin-left:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><span class="drop"></span>BloodLink</div>
+  <nav><a href="#search">Find donor</a><a href="#register">Become a donor</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero" id="search">
+    <h1>Find a blood donor in minutes</h1>
+    <p class="sub">Pick the blood group you need, enter the city, and see donors who are available right now.</p>
+    <div class="panel">
+      <div class="groups" id="groups" role="group" aria-label="Blood group needed"></div>
+      <div class="row">
+        <div class="field"><label for="city">City</label><input type="text" id="city" placeholder="e.g. Coimbatore"></div>
+        <button class="btn" id="searchBtn">Search donors</button>
+      </div>
+      <label class="check"><input type="checkbox" id="emergency"> Emergency: also show compatible blood groups</label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <section aria-live="polite">
+    <h2>Available donors</h2>
+    <p class="meta" id="resultMeta">Select a blood group to begin.</p>
+    <div class="list" id="results"></div>
+  </section>
+
+  <section id="register">
+    <h2>Become a donor</h2>
+    <p class="meta">Your phone number stays hidden unless you allow it below.</p>
+    <form class="panel" id="regForm" novalidate>
+      <div class="row">
+        <div class="field"><label for="name">Full name</label><input type="text" id="name" required></div>
+        <div class="field"><label for="rgroup">Blood group</label>
+          <select id="rgroup" required><option value="">Choose</option></select></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><label for="rcity">City</label><input type="text" id="rcity" required></div>
+        <div class="field"><label for="phone">Phone (10 digits)</label><input type="tel" id="phone" inputmode="numeric" maxlength="10" required></div>
+        <div class="field"><label for="last">Last donation (optional)</label><input type="date" id="last"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="consent"> Show my phone number to people who search</label>
+      <p style="margin:16px 0 0"><button class="btn" type="submit">Register as donor</button></p>
+    </form>
+  </section>
+</main>
+
+<footer><div class="wrap">Prototype for hackathon demo. Data is saved only in this browser. Donors are hidden for 90 days after a donation.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const GROUPS=["A+","A-","B+","B-","O+","O-","AB+","AB-"];
+const CAN_RECEIVE={"O-":["O-"],"O+":["O+","O-"],"A-":["A-","O-"],"A+":["A+","A-","O+","O-"],"B-":["B-","O-"],"B+":["B+","B-","O+","O-"],"AB-":["AB-","A-","B-","O-"],"AB+":GROUPS};
+const KEY="bloodlink_donors_v1";
+let selected="";
+
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+const SEED=[
+ {id:1,name:"Arun Kumar",group:"O+",city:"Coimbatore",phone:"9876500001",consent:true,last:daysAgo(120),available:true},
+ {id:2,name:"Priya S",group:"A+",city:"Coimbatore",phone:"9876500002",consent:true,last:"",available:true},
+ {id:3,name:"Mohammed Ali",group:"B+",city:"Chennai",phone:"9876500003",consent:false,last:daysAgo(200),available:true},
+ {id:4,name:"Divya R",group:"O-",city:"Coimbatore",phone:"9876500004",consent:true,last:daysAgo(30),available:true},
+ {id:5,name:"Karthik M",group:"AB+",city:"Madurai",phone:"9876500005",consent:true,last:"",available:false},
+ {id:6,name:"Sneha P",group:"B-",city:"Salem",phone:"9876500006",consent:true,last:daysAgo(95),available:true}
+];
+let donors=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))return d}catch(e){}return SEED.slice()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(donors))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const daysSince=d=>d?Math.floor((Date.now()-new Date(d))/864e5):Infinity;
+const eligible=d=>d.available&&daysSince(d.last)>=90;
+
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
+
+// build blood group tiles + select
+const gEl=document.getElementById("groups"),rg=document.getElementById("rgroup");
+GROUPS.forEach(g=>{
+  const b=document.createElement("button");b.type="button";b.className="g";b.textContent=g;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{selected=selected===g?"":g;[...gEl.children].forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===selected)));search()};
+  gEl.appendChild(b);
+  const o=document.createElement("option");o.value=g;o.textContent=g;rg.appendChild(o);
+});
+
+function stats(){
+  const el=eligible,total=donors.length,avail=donors.filter(el).length,cities=new Set(donors.map(d=>d.city.toLowerCase())).size;
+  document.getElementById("stats").innerHTML=
+   `<div><b>${total}</b><span>registered donors</span></div><div><b>${avail}</b><span>available now</span></div><div><b>${cities}</b><span>cities covered</span></div>`;
+}
+
+function search(){
+  const city=document.getElementById("city").value.trim().toLowerCase();
+  const emergency=document.getElementById("emergency").checked;
+  const meta=document.getElementById("resultMeta"),out=document.getElementById("results");
+  if(!selected){meta.textContent="Select a blood group to begin.";out.innerHTML="";return}
+  const accepted=emergency?CAN_RECEIVE[selected]:[selected];
+  let list=donors.filter(d=>eligible(d)&&accepted.includes(d.group)&&(!city||d.city.toLowerCase().includes(city)));
+  // exact group first, then compatible
+  list.sort((a,b)=>(b.group===selected)-(a.group===selected));
+  meta.textContent=`${list.length} donor${list.length===1?"":"s"} for ${selected}${city?" in "+document.getElementById("city").value.trim():""}${emergency?" (including compatible groups)":""}`;
+  if(!list.length){out.innerHTML=`<div class="empty">No available donors found. Try emergency mode or clear the city.</div>`;return}
+  out.innerHTML=list.map(card).join("");
+}
+
+function card(d){
+  const contact=d.consent
+    ?`<a class="btn sm" href="tel:${esc(d.phone)}">Call</a><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/91${esc(d.phone)}?text=${encodeURIComponent("Hi "+d.name+", I need "+d.group+" blood urgently. Can you help?")}">WhatsApp</a>`
+    :`<button class="btn sm alt" data-req="${d.id}">Request contact</button>`;
+  return `<article class="donor"><div class="bg">${esc(d.group)}</div>
+    <div class="info"><b>${esc(d.name)}<span class="tag">Available</span></b><span>${esc(d.city)} · ${d.last?"Last donated "+daysSince(d.last)+" days ago":"First-time donor"}</span></div>
+    <div class="acts">${contact}</div></article>`;
+}
+
+document.getElementById("results").addEventListener("click",e=>{
+  const id=e.target.dataset&&e.target.dataset.req;
+  if(id){const d=donors.find(x=>x.id==id);toast("Request sent to "+d.name+". Phone stays hidden until they accept.")}
+});
+document.getElementById("searchBtn").onclick=()=>{if(!selected)toast("Pick a blood group first");search()};
+document.getElementById("city").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+document.getElementById("emergency").onchange=search;
+
+document.getElementById("regForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  const name=v("name"),group=v("rgroup"),city=v("rcity"),phone=v("phone"),last=v("last");
+  if(!name||!group||!city)return toast("Fill in name, blood group and city");
+  if(!/^[6-9]\d{9}$/.test(phone))return toast("Enter a valid 10-digit phone number");
+  if(last&&new Date(last)>new Date())return toast("Last donation date can't be in the future");
+  donors.unshift({id:Date.now(),name,group,city,phone,last,consent:document.getElementById("consent").checked,available:true});
+  save();e.target.reset();stats();search();
+  toast("Thank you, "+name+"! You are now listed as a donor.");
+  document.getElementById("search").scrollIntoView({behavior:"smooth"});
+});
+
+stats();
+</script>
+</body>
+</html>
